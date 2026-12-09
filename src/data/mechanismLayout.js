@@ -1,0 +1,213 @@
+/**
+ * Master Canvas & 3D Layer Map for the 11 Clockwork Artifacts.
+ * Strictly follows docs/ASSETS_AND_3D.md (1000x1000 master canvas, Z from -1 to +3).
+ *
+ * To swap any SVG artifact for a raster PNG later, place the transparent PNG at
+ * `pngPath` (e.g. ./assets/artifacts/artifact_01_lantern.png) and set `preferPng: true`
+ * (or enable global PNG auto-loading in mechanismScene.js).
+ */
+
+export const MASTER_CANVAS = {
+  width: 1000,
+  height: 1000,
+};
+
+/**
+ * Z-layer depth offsets in px for CSS 3D `translateZ`.
+ * Keeps clear parallax separation while staying crisp on mobile GPUs.
+ */
+export const Z_DEPTH_PX = {
+  '-1': -26,
+  '0': 0,
+  '1': 22,
+  '2': 44,
+  '3': 66,
+};
+
+export const MECHANISM_LAYOUT = [
+  {
+    step: 4,
+    code: 'kurg-arch',
+    id: 'frame',
+    pngPath: './assets/artifacts/artifact_04_frame.png',
+    width: 560,
+    height: 760,
+    cx: 500,
+    cy: 520,
+    z: 0,
+    renderOrder: 1,
+    pivot: { x: 50, y: 50 },
+    roleClass: 'layer-frame',
+    scatter: { sx: 500, sy: 515, z: -85, rot: 0, scale: 0.40 },
+    assemblyOrder: 1,
+  },
+  {
+    step: 3,
+    code: 'kurg-iron',
+    id: 'spring',
+    pngPath: './assets/artifacts/artifact_03_spring.png',
+    width: 220,
+    height: 220,
+    cx: 500,
+    cy: 400,
+    z: -1,
+    renderOrder: 2,
+    pivot: { x: 50, y: 50 },
+    roleClass: 'layer-spring',
+    scatter: { sx: 185, sy: 385, z: -30, rot: -120, scale: 0.64 },
+    assemblyOrder: 2,
+  },
+  {
+    step: 6,
+    code: 'kurg-hall',
+    id: 'pendulum',
+    pngPath: './assets/artifacts/artifact_06_pendulum.png',
+    width: 160,
+    height: 380,
+    cx: 500,
+    cy: 620,
+    z: -1,
+    renderOrder: 3,
+    // Suspension point is at Y:430 on 1000px canvas; top of box is 620 - 190 = 430 -> 0% top!
+    pivot: { x: 50, y: 4 },
+    roleClass: 'layer-pendulum',
+    scatter: { sx: 235, sy: 805, z: 45, rot: -18, scale: 0.56 },
+    assemblyOrder: 3,
+  },
+  {
+    step: 8,
+    code: 'kurg-step',
+    id: 'weight',
+    pngPath: './assets/artifacts/artifact_08_weight.png',
+    width: 110,
+    height: 340,
+    cx: 720,
+    cy: 610,
+    z: 0,
+    renderOrder: 4,
+    pivot: { x: 50, y: 6 },
+    roleClass: 'layer-weight',
+    scatter: { sx: 830, sy: 775, z: 50, rot: 16, scale: 0.58 },
+    assemblyOrder: 4,
+  },
+  {
+    step: 9,
+    code: 'kurg-tree',
+    id: 'star',
+    pngPath: './assets/artifacts/artifact_09_star.png',
+    width: 180,
+    height: 180,
+    cx: 500,
+    cy: 400,
+    z: 0,
+    renderOrder: 5,
+    pivot: { x: 50, y: 50 },
+    roleClass: 'layer-star',
+    scatter: { sx: 665, sy: 175, z: 85, rot: 95, scale: 0.72 },
+    assemblyOrder: 5,
+  },
+  {
+    step: 10,
+    code: 'kurg-fish',
+    id: 'fishes',
+    pngPath: './assets/artifacts/artifact_10_fishes.png',
+    width: 340,
+    height: 340,
+    cx: 500,
+    cy: 400,
+    z: 1,
+    renderOrder: 6,
+    pivot: { x: 50, y: 50 },
+    roleClass: 'layer-fishes',
+    scatter: { sx: 155, sy: 605, z: 75, rot: -75, scale: 0.46 },
+    assemblyOrder: 6,
+  },
+  {
+    step: 5,
+    code: 'kurg-lion',
+    id: 'hands',
+    pngPath: './assets/artifacts/artifact_05_hands.png',
+    width: 240,
+    height: 240,
+    cx: 500,
+    cy: 400,
+    z: 2,
+    renderOrder: 7,
+    pivot: { x: 50, y: 50 },
+    roleClass: 'layer-hands',
+    scatter: { sx: 840, sy: 540, z: 95, rot: 58, scale: 0.64 },
+    assemblyOrder: 7,
+  },
+  {
+    step: 1,
+    code: 'kurg-gate',
+    id: 'lantern',
+    pngPath: './assets/artifacts/artifact_01_lantern.png',
+    width: 150,
+    height: 210,
+    cx: 230,
+    cy: 260,
+    z: 2,
+    renderOrder: 8,
+    pivot: { x: 50, y: 8 },
+    roleClass: 'layer-lantern',
+    scatter: { sx: 150, sy: 210, z: 68, rot: -20, scale: 0.78 },
+    assemblyOrder: 9,
+  },
+  {
+    step: 7,
+    code: 'kurg-echo',
+    id: 'gong',
+    pngPath: './assets/artifacts/artifact_07_gong.png',
+    width: 150,
+    height: 150,
+    cx: 500,
+    cy: 170,
+    z: 2,
+    renderOrder: 9,
+    pivot: { x: 50, y: 50 },
+    roleClass: 'layer-gong',
+    scatter: { sx: 385, sy: 165, z: 65, rot: 14, scale: 0.78 },
+    assemblyOrder: 10,
+  },
+  {
+    step: 2,
+    code: 'kurg-ice',
+    id: 'lens',
+    pngPath: './assets/artifacts/artifact_02_lens.png',
+    width: 360,
+    height: 360,
+    cx: 500,
+    cy: 400,
+    z: 3,
+    renderOrder: 10,
+    pivot: { x: 50, y: 50 },
+    roleClass: 'layer-lens',
+    scatter: { sx: 830, sy: 300, z: 105, rot: -32, scale: 0.44 },
+    assemblyOrder: 8,
+  },
+  {
+    step: 11,
+    code: 'kurg-seal',
+    id: 'seal',
+    pngPath: './assets/artifacts/artifact_11_seal.png',
+    width: 180,
+    height: 180,
+    cx: 500,
+    cy: 860,
+    z: 3,
+    renderOrder: 11,
+    pivot: { x: 50, y: 50 },
+    roleClass: 'layer-seal',
+    scatter: { sx: 530, sy: 855, z: 105, rot: -90, scale: 0.76 },
+    assemblyOrder: 11,
+  },
+];
+
+export function getLayoutByStep(step) {
+  return MECHANISM_LAYOUT.find((item) => item.step === step) || null;
+}
+
+export function getLayoutById(id) {
+  return MECHANISM_LAYOUT.find((item) => item.id === id) || null;
+}

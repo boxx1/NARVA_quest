@@ -1,0 +1,272 @@
+/**
+ * UI localization strings for ET (Estonian), RU (Russian), and EN (English).
+ */
+
+export const SUPPORTED_LANGS = ['et', 'ru', 'en'];
+
+export const UI_STRINGS = {
+  et: {
+    appTitle: 'Kuldse Kure Saladus',
+    appSubtitle: 'Narva raekoja kadunud aja seiklus',
+    hashtag: '#VISITNARVA',
+    chooseLangLabel: 'Vali keel / Выберите язык / Language',
+    startEyebrow: 'Jõulumäng Narva Raekoja platsil',
+    startIntro:
+      'Jõuluõhtul jäid Narva raekoja vanad kellad järsku seisma ja tornitipus olev Kuldne Kurg lakkas tuule käes pöörlemast. Talvetorm pillutas Raekoja ja Stockholmi platsile laiali 11 kellamehhanismi detaili. Kogu need kõik täpses järjekorras kokku ja kinnita käivitunud aeg linna vana pitseriga!',
+    startMetaSteps: '11 peatust',
+    startMetaArea: '~100 m raadiuses',
+    startMetaOrder: 'QR-koodid järjekorras',
+    startButton: 'Alusta seiklust',
+    continueButton: 'Jätka seiklust',
+    progressLabel: 'Kogutud detailid',
+    progressCounter: '{count} / 11',
+    currentTaskBadge: 'Järgmine otsing · Etapp {step} / 11',
+    currentTaskHintTitle: 'Kuhu edasi minna?',
+    scanHint: 'Kui leiad koha, skanni seinal või alusel olev QR-kood oma telefoni kaameraga.',
+    mechanismCaption: 'Hõljuv detailide pilv · Pööra sõrmega ja puuduta detaili',
+    inventoryButton: 'Detailide pilv ({count}/11)',
+    viewFinaleButton: 'Vaata töötavat mehhanismi',
+    resetButton: 'Alusta algusest (lähtesta)',
+    resetConfirmTitle: 'Kas lähtestada kogu edasiminek?',
+    resetConfirmBody: 'Kõik kogutud detailid kustutatakse sellest seadmest ja seiklus algab 1. etapist.',
+    resetConfirmYes: 'Jah, alusta uuesti',
+    resetConfirmNo: 'Tühista',
+    // Unlock modal
+    unlockBadge: 'Etapp {step} / 11 leitud!',
+    unlockStoryTitle: 'Koha lugu',
+    unlockRoleTitle: 'Roll mehhanismis',
+    unlockNextTitle: 'Vihje järgmisse punkti',
+    unlockContinue: 'Järgmise mõistatuse juurde',
+    unlockGoFinale: 'Käivita kellamehhanism!',
+    // Early scan modal (friendly wink, never a harsh error)
+    earlyBadge: 'Tähelepanelik otsija!',
+    earlyTitle: 'Ohoo, kui terane silm sul on!',
+    earlyBody:
+      'Leidsid ühe järgmistest punktidest (Etapp {scannedStep}), kuid kellamehhanism pannakse kokku täpses järjekorras. Jäta see koht hästi meelde — tuleme siia peagi tagasi!',
+    earlyCurrentNote: 'Sinu praegune siht on Etapp {nextStep}.',
+    earlyButton: 'Tagasi praeguse mõistatuse juurde',
+    // Repeat scan modal
+    repeatBadge: 'Juba kogutud · Etapp {scannedStep}',
+    repeatTitle: 'See detail on juba mehhanismis!',
+    repeatBody: 'Oled selle osa juba kella sisse paigaldanud. Võid uuesti lugeda selle ajalugu või jätkata järgmise otsinguga.',
+    repeatReadCard: 'Ava detaili kaart',
+    repeatBackButton: 'Tagasi praeguse ülesande juurde',
+    // Unknown QR code
+    unknownBadge: 'Võõras kood',
+    unknownTitle: 'See kood ei kuulu sellele kellale',
+    unknownBody: 'Kontrolli QR-tahvlit märgiga #VISITNARVA ja proovi uuesti.',
+    unknownButton: 'Tagasi mängu',
+    // Inventory & Artifact detail modal
+    inventoryTitle: 'Hõljuv detailide pilv',
+    inventorySubtitle: 'Pööra pilve sõrmega 360° ja puuduta avatud detaili, et lugeda selle lugu.',
+    inventoryLockedLabel: 'Veel leidmata',
+    inventoryClose: 'Sulge',
+    artifactModalRole: 'Roll kellamehhanismis',
+    artifactModalContext: 'Seos paigaga',
+    artifactModalLocation: 'Asukoht',
+    artifactModalDragHint: 'Liiguta sõrmega 3D-pööramiseks',
+    // Finale screen
+    finaleBadge: '11 / 11 · Aeg on tagasi!',
+    finaleTitle: 'Narva raekoja kellad käivad taas!',
+    finaleGreeting:
+      'Palju õnne ja helgeid jõule! Kogusid kokku kõik 11 kelladetaili, Börsigong lõi südaöö 12:00 ja Kuldne Kurg pöördub taas tornitipus.',
+    finaleReplayBtn: 'Korda kokkupanekut ja käivitust',
+    finaleRingGongBtn: 'Löö Börsigongi',
+    finaleSealsTitle: 'Linna ajalugu kolmes pitseris',
+    finaleSeals: [
+      { year: '1385', text: 'Esimene pitsatijäljend: üks kala krooni all.' },
+      { year: '1426', text: 'Liivi ordu pitser: ristikheinarist ja kaks õit.' },
+      { year: '1585', text: 'Rootsi kuninga Johan III antud vapp (kinnitatud 1594): kaks kala, mõõk, saabel ja kahurikuulid.' },
+    ],
+    finaleShareNote: 'Jaga pühadehetke sildiga #VISITNARVA',
+    finaleRestartBtn: 'Läbi seiklus uuesti',
+    // Sound & Dev
+    soundOn: 'Heli sees',
+    soundOff: 'Heli väljas',
+    devTitle: 'DEV-REŽIIM (?dev=1)',
+    devSubtitle: 'Kiirhüpped läbi QR-koodide ja testimine',
+    devReset: 'Lähtesta (0/11)',
+    devSimulateEarly: 'Testi varajast (Etapp 11)',
+    devClose: 'Peida',
+    devOpen: 'DEV',
+  },
+
+  ru: {
+    appTitle: 'Тайна Золотого Журавля',
+    appSubtitle: 'Зимний квест о пропавшем времени в Нарве',
+    hashtag: '#VISITNARVA',
+    chooseLangLabel: 'Выберите язык / Vali keel / Language',
+    startEyebrow: 'Рождественский квест на Ратушной площади',
+    startIntro:
+      'В канун Рождества старинные часы на фронтоне Нарвской ратуши вдруг замерли, а Золотой Журавль на шпиле перестал поворачиваться по ветру. Зимняя вьюга разметала по Ратушной и Стокгольмской площадям 11 деталей часового механизма. Собери их все — строго по порядку — и скрепи запущенное время старинной печатью города!',
+    startMetaSteps: '11 этапов',
+    startMetaArea: 'радиус ~100 м',
+    startMetaOrder: 'QR-коды по порядку',
+    startButton: 'Начать приключение',
+    continueButton: 'Продолжить приключение',
+    progressLabel: 'Собрано деталей',
+    progressCounter: '{count} из 11',
+    currentTaskBadge: 'Текущая цель · Этап {step} из 11',
+    currentTaskHintTitle: 'Куда идти сейчас?',
+    scanHint: 'Когда найдёшь нужное место, наведи камеру смартфона на QR-табличку.',
+    mechanismCaption: 'Левитирующее облако деталей · Вращай пальцем и нажми на любую деталь',
+    inventoryButton: 'Облако деталей ({count}/11)',
+    viewFinaleButton: 'Открыть запущенный механизм',
+    resetButton: 'Сбросить прогресс',
+    resetConfirmTitle: 'Сбросить весь прогресс?',
+    resetConfirmBody: 'Все собранные детали будут очищены на этом устройстве, и квест начнётся с 1-го этапа.',
+    resetConfirmYes: 'Да, начать заново',
+    resetConfirmNo: 'Отмена',
+    // Unlock modal
+    unlockBadge: 'Этап {step} из 11 открыт!',
+    unlockStoryTitle: 'История места',
+    unlockRoleTitle: 'Роль в механизме',
+    unlockNextTitle: 'Подсказка к следующей точке',
+    unlockContinue: 'К следующей загадке',
+    unlockGoFinale: 'Запустить часовой механизм!',
+    // Early scan modal
+    earlyBadge: 'Вот это зоркость!',
+    earlyTitle: 'Ого, какой ты внимательный!',
+    earlyBody:
+      'Ты нашёл одну из следующих точек (Этап {scannedStep}), но часовой механизм собирается строго по порядку. Запомни это место — скоро мы сюда вернёмся!',
+    earlyCurrentNote: 'Сейчас тебя ждёт Этап {nextStep}.',
+    earlyButton: 'Вернуться к текущей загадке',
+    // Repeat scan modal
+    repeatBadge: 'Уже собрано · Этап {scannedStep}',
+    repeatTitle: 'Эта деталь уже в механизме!',
+    repeatBody: 'Ты уже установил эту деталь в часы. Можешь перечитать её историю или вернуться к текущей загадке.',
+    repeatReadCard: 'Открыть карточку детали',
+    repeatBackButton: 'Вернуться к текущему заданию',
+    // Unknown QR code
+    unknownBadge: 'Неизвестный код',
+    unknownTitle: 'Этот код не подходит к часам',
+    unknownBody: 'Проверь табличку с хэштегом #VISITNARVA и отсканируй QR-код ещё раз.',
+    unknownButton: 'Вернуться в квест',
+    // Inventory & Artifact detail modal
+    inventoryTitle: 'Облако собранных деталей',
+    inventorySubtitle: 'Вращай облако пальцем на 360° и нажми на любую найденную деталь, чтобы узнать её историю.',
+    inventoryLockedLabel: 'Ещё не найдена',
+    inventoryClose: 'Закрыть',
+    artifactModalRole: 'Роль в механизме',
+    artifactModalContext: 'Связь с контекстом места',
+    artifactModalLocation: 'Локация',
+    artifactModalDragHint: 'Проведи пальцем, чтобы покрутить в 3D',
+    // Finale screen
+    finaleBadge: '11 из 11 · Время вернулось!',
+    finaleTitle: 'Часы Нарвской ратуши снова идут!',
+    finaleGreeting:
+      'Поздравляем и с Рождеством! Ты собрал все 11 деталей, Биржевой Гонг пробил 12:00, и Золотой Журавль на шпиле снова ожил.',
+    finaleReplayBtn: 'Повторить сборку и запуск',
+    finaleRingGongBtn: 'Ударить в Биржевой Гонг',
+    finaleSealsTitle: 'История города в трёх печатях',
+    finaleSeals: [
+      { year: '1385', text: 'Самый первый оттиск: одна рыба под короной.' },
+      { year: '1426', text: 'Печать Ливонского ордена: клеверный крест и два цветка.' },
+      { year: '1585', text: 'Герб от шведского короля Иоганна III (подтверждён в 1594 г.): две рыбы, меч, сабля и пушечные ядра.' },
+    ],
+    finaleShareNote: 'Делись праздничным фото с хэштегом #VISITNARVA',
+    finaleRestartBtn: 'Пройти заново',
+    // Sound & Dev
+    soundOn: 'Звук вкл.',
+    soundOff: 'Звук выкл.',
+    devTitle: 'РЕЖИМ ТЕСТИРОВАНИЯ (?dev=1)',
+    devSubtitle: 'Быстрый переход по всем 11 QR-кодам',
+    devReset: 'Сбросить (0/11)',
+    devSimulateEarly: 'Тест раннего (Этап 11)',
+    devClose: 'Свернуть',
+    devOpen: 'DEV',
+  },
+
+  en: {
+    appTitle: 'Secret of the Golden Crane',
+    appSubtitle: 'Narva Town Hall’s Lost Time Quest',
+    hashtag: '#VISITNARVA',
+    chooseLangLabel: 'Language / Vali keel / Выберите язык',
+    startEyebrow: 'Christmas Quest on Narva Town Hall Square',
+    startIntro:
+      'On Christmas Eve, the antique clock on Narva Town Hall suddenly stopped, and the Golden Crane atop the spire ceased turning in the wind. A winter blizzard scattered 11 clockwork parts across Town Hall and Stockholm Squares. Gather them all in strict order and seal the restored time with the city’s historic emblem!',
+    startMetaSteps: '11 stages',
+    startMetaArea: '~100 m radius',
+    startMetaOrder: 'QR codes in order',
+    startButton: 'Start the Adventure',
+    continueButton: 'Continue Adventure',
+    progressLabel: 'Parts collected',
+    progressCounter: '{count} of 11',
+    currentTaskBadge: 'Next Stop · Stage {step} of 11',
+    currentTaskHintTitle: 'Where to go next?',
+    scanHint: 'Once you find the spot, scan the QR plaque with your phone camera.',
+    mechanismCaption: 'Levitating parts cloud · Spin with your finger & tap any part',
+    inventoryButton: 'Parts Cloud ({count}/11)',
+    viewFinaleButton: 'Open Running Clockwork',
+    resetButton: 'Reset Progress',
+    resetConfirmTitle: 'Reset all progress?',
+    resetConfirmBody: 'All collected parts will be cleared on this device and the quest will restart from Stage 1.',
+    resetConfirmYes: 'Yes, restart',
+    resetConfirmNo: 'Cancel',
+    // Unlock modal
+    unlockBadge: 'Stage {step} of 11 Unlocked!',
+    unlockStoryTitle: 'Story of this Place',
+    unlockRoleTitle: 'Role in the Clockwork',
+    unlockNextTitle: 'Clue to the Next Stop',
+    unlockContinue: 'To the Next Riddle',
+    unlockGoFinale: 'Launch the Clockwork!',
+    // Early scan modal
+    earlyBadge: 'Sharp Eyes!',
+    earlyTitle: 'Whoa, what a keen explorer!',
+    earlyBody:
+      'You spotted one of the upcoming stops (Stage {scannedStep}), but the clockwork must be assembled in strict order. Remember this spot — we’ll be back here soon!',
+    earlyCurrentNote: 'Your current target is Stage {nextStep}.',
+    earlyButton: 'Back to Current Riddle',
+    // Repeat scan modal
+    repeatBadge: 'Already Collected · Stage {scannedStep}',
+    repeatTitle: 'This part is already in the clockwork!',
+    repeatBody: 'You have already installed this artifact. Feel free to re-read its story or return to your active riddle.',
+    repeatReadCard: 'Inspect Artifact Card',
+    repeatBackButton: 'Back to Current Task',
+    // Unknown QR code
+    unknownBadge: 'Unknown Code',
+    unknownTitle: 'This code doesn’t fit our clock',
+    unknownBody: 'Look for an official #VISITNARVA plaque and try scanning again.',
+    unknownButton: 'Back to Quest',
+    // Inventory & Artifact detail modal
+    inventoryTitle: 'Levitating Parts Cloud',
+    inventorySubtitle: 'Spin the 3D cloud with your finger and tap any collected artifact to inspect its story.',
+    inventoryLockedLabel: 'Not yet found',
+    inventoryClose: 'Close',
+    artifactModalRole: 'Role in the Clockwork',
+    artifactModalContext: 'Connection to the Place',
+    artifactModalLocation: 'Location',
+    artifactModalDragHint: 'Drag with your finger to tilt in 3D',
+    // Finale screen
+    finaleBadge: '11 of 11 · Time Restored!',
+    finaleTitle: 'Narva Town Hall’s Clock Runs Again!',
+    finaleGreeting:
+      'Congratulations and Merry Christmas! You collected all 11 parts, the Exchange Gong struck 12:00, and the Golden Crane turns once more atop the spire.',
+    finaleReplayBtn: 'Replay Assembly & Launch',
+    finaleRingGongBtn: 'Strike Exchange Gong',
+    finaleSealsTitle: 'City History in Three Seals',
+    finaleSeals: [
+      { year: '1385', text: 'The earliest impression: a single fish beneath a crown.' },
+      { year: '1426', text: 'Seal of the Livonian Order: a clover cross and two flowers.' },
+      { year: '1585', text: 'Coat of arms granted by Swedish King John III (confirmed 1594): two fish, a sword, a sabre, and cannonballs.' },
+    ],
+    finaleShareNote: 'Share your festive moment with #VISITNARVA',
+    finaleRestartBtn: 'Play Again',
+    // Sound & Dev
+    soundOn: 'Sound on',
+    soundOff: 'Sound off',
+    devTitle: 'DEV MODE (?dev=1)',
+    devSubtitle: 'Quick jump through all 11 QR codes',
+    devReset: 'Reset (0/11)',
+    devSimulateEarly: 'Test Early (Stage 11)',
+    devClose: 'Hide',
+    devOpen: 'DEV',
+  },
+};
+
+export function t(lang, key, params = {}) {
+  const dict = UI_STRINGS[lang] || UI_STRINGS.en;
+  const raw = dict[key] ?? UI_STRINGS.en[key] ?? key;
+  if (typeof raw !== 'string') return raw;
+  return raw.replace(/\{(\w+)\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`));
+}

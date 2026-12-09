@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Печать QR-кодов (A4) · Kuldse Kure Saladus (#VISITNARVA)</title>
+  <style>
+    :root {
+      --ui-bg: #101626;
+      --ui-card: #182036;
+      --ui-border: rgba(212, 175, 55, 0.42);
+      --ui-gold: #f5da7d;
+      --ui-text: #fff8e8;
+      --ui-muted: #b7b3a8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: #e6e4de;
+      color: #111;
+      line-height: 1.35;
+    }
+
+    /* ==================== NON-PRINTABLE CONTROL BAR ==================== */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--ui-bg);
+      color: var(--ui-text);
+      border-bottom: 2px solid var(--ui-border);
+      padding: 14px 18px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .toolbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toolbar-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-badge {
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      color: var(--ui-gold);
+      border: 1px solid var(--ui-border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(212, 175, 55, 0.14);
+    }
+
+    .toolbar-heading {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: 1.18rem;
+      color: var(--ui-gold);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-print {
+      appearance: none;
+      border: 1.5px solid #6d4d0e;
+      background: linear-gradient(180deg, #e5c667 0%, #c49b34 55%, #9a731c 100%);
+      color: #1a1103;
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 0.96rem;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-print:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-link {
+      color: var(--ui-gold);
+      text-decoration: none;
+      font-size: 0.88rem;
+      padding: 8px 12px;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-link:hover {
+      background: rgba(212, 175, 55, 0.16);
+    }
+
+    .toolbar-controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 780px) {
+      .toolbar-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ui-muted);
+    }
+
+    .url-input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .control-input,
+    .control-select {
+      background: #0b101d;
+      color: var(--ui-text);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .control-input {
+      flex: 1;
+      min-width: 0;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .btn-mini {
+      appearance: none;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ui-text);
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-mini:hover {
+      background: rgba(212, 175, 55, 0.2);
+    }
+
+    .toolbar-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--ui-muted);
+    }
+
+    .status-error {
+      background: #471515;
+      color: #ffd7d7;
+      border: 1px solid #d9534f;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    /* ==================== A4 PRINT SHEET PREVIEW ==================== */
+    .sheets-container {
+      max-width: 210mm;
+      margin: 20px auto 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 0 8px;
+    }
+
+    .a4-sheet {
+      background: #ffffff;
+      width: 100%;
+      min-height: 277mm;
+      padding: 8mm;
+      box-shadow: 0 6px 26px rgba(0, 0, 0, 0.18);
+      display: grid;
+      gap: 6mm;
+      align-content: start;
+    }
+
+    .a4-sheet.layout-2x2 {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+    }
+
+    .a4-sheet.layout-2x3 {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+    }
+
+    /* ==================== INDIVIDUAL CUTOUT QR CARD ==================== */
+    .qr-card {
+      position: relative;
+      background: #ffffff;
+      color: #000000;
+      border: 1.5px dashed #444444;
+      padding: 4.5mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .cut-mark {
+      position: absolute;
+      top: -9px;
+      left: 8px;
+      background: #ffffff;
+      padding: 0 4px;
+      font-size: 11px;
+      color: #444;
+      line-height: 1;
+    }
+
+    .qr-card-frame {
+      flex: 1;
+      border: 1.5px solid #111111;
+      outline: 1px solid #777777;
+      outline-offset: -4px;
+      padding: 4.5mm 4mm 3.5mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2.5mm;
+    }
+
+    .qr-card.is-start .qr-card-frame {
+      border-width: 2.4px;
+    }
+
+    .card-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid #222;
+      padding-bottom: 2mm;
+    }
+
+    .card-quest-title {
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 11.5pt;
+      letter-spacing: 0.01em;
+      color: #000;
+      text-align: left;
+    }
+
+    .card-hashtag {
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 8.5pt;
+      letter-spacing: 0.06em;
+      padding: 1.5px 6px;
+      border: 1.2px solid #000;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card-stage-strip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stage-pill {
+      display: inline-block;
+      background: #000000;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 9.5pt;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2.5px 9px;
+      border-radius: 4px;
+    }
+
+    .point-pill {
+      display: inline-block;
+      border: 1.2px solid #000000;
+      color: #000000;
+      font-weight: 700;
+      font-size: 8.8pt;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* Pure black/white high-contrast QR container with quiet zone */
+    .qr-code-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5mm 0;
+      background: #ffffff;
+    }
+
+    .layout-2x2 .qr-code-box svg {
+      width: 58mm;
+      height: 58mm;
+      display: block;
+    }
+
+    .layout-2x3 .qr-code-box svg {
+      width: 41mm;
+      height: 41mm;
+      display: block;
+    }
+
+    .card-caption {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4mm;
+    }
+
+    .card-artifact-name {
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 10.5pt;
+      color: #000;
+      margin: 0;
+    }
+
+    .card-location {
+      font-size: 8.8pt;
+      color: #1a1a1a;
+      margin: 0;
+      line-height: 1.28;
+    }
+
+    .layout-2x3 .card-quest-title {
+      font-size: 9.8pt;
+    }
+
+    .layout-2x3 .card-artifact-name {
+      font-size: 9.2pt;
+    }
+
+    .layout-2x3 .card-location {
+      font-size: 7.8pt;
+    }
+
+    .card-tech-footer {
+      width: 100%;
+      margin-top: auto;
+      padding-top: 2mm;
+      border-top: 1px dotted #666;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 7.2pt;
+      color: #333;
+      word-break: break-all;
+    }
+
+    .card-tech-code {
+      font-weight: 700;
+      font-size: 8pt;
+      color: #000;
+    }
+
+    /* ==================== PRINT STYLES (A4) ==================== */
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .sheets-container {
+        margin: 0;
+        padding: 0;
+        max-width: none;
+        gap: 0;
+      }
+
+      .a4-sheet {
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+        min-height: 279mm;
+        height: 279mm;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .a4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .qr-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Non-printable configuration toolbar -->
+  <header class="toolbar no-print">
+    <div class="toolbar-inner">
+      <div class="toolbar-top">
+        <div class="toolbar-title-wrap">
+          <span class="toolbar-badge">#VISITNARVA</span>
+          <h1 class="toolbar-heading">Печать QR-табличек (A4) · Kuldse Kure Saladus</h1>
+        </div>
+        <div class="toolbar-actions">
+          <a class="btn-link" href="./index.html?dev=1">← Открыть квест</a>
+          <button type="button" id="printBtn" class="btn-print">🖨️ Распечатать / Сохранить в PDF</button>
+        </div>
+      </div>
+
+      <div class="toolbar-controls">
+        <div class="control-field">
+          <label for="baseUrlInput">Базовый URL квеста (автообновление QR)</label>
+          <div class="url-input-row">
+            <input
+              type="url"
+              id="baseUrlInput"
+              class="control-input"
+              spellcheck="false"
+              placeholder="https://boxx1.github.io/NARVA_quest/"
+            />
+            <button type="button" id="resetUrlBtn" class="btn-mini">По умолчанию</button>
+          </div>
+        </div>
+
+        <div class="control-field">
+          <label for="layoutSelect">Сетка на лист A4</label>
+          <select id="layoutSelect" class="control-select">
+            <option value="2x2" selected>2×2 (крупные, 3 листа A4)</option>
+            <option value="2x3">2×3 (компактные, 2 листа A4)</option>
+          </select>
+        </div>
+
+        <div class="control-field">
+          <label for="labelLangSelect">Язык подписей локаций</label>
+          <select id="labelLangSelect" class="control-select">
+            <option value="ru" selected>Русский (RU)</option>
+            <option value="et">Eesti (ET)</option>
+            <option value="en">English (EN)</option>
+            <option value="bilingual">Двуязычный (ET / RU)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toolbar-meta">
+        <span id="summaryInfo">12 карточек (1 старт + 11 этапов) · Коррекция ошибок: Level H (30%) · Чёрно-белый векторный SVG</span>
+        <span>Совет: при печати включите «Фоновая графика» (Background graphics)</span>
+      </div>
+
+      <div id="errorBanner" class="status-error" hidden></div>
+    </div>
+  </header>
+
+  <main id="sheetsContainer" class="sheets-container" aria-live="polite"></main>
+
+  <!-- Lightweight proven QR library (MIT) via CDN with automatic mirror fallback -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" id="qrCdnPrimary"></script>
+  <script type="module">
+    import { QUEST_STAGES } from './src/data/questData.js';
+
+    const DEFAULT_GH_URL = 'https://boxx1.github.io/NARVA_quest/';
+
+    function detectDefaultBaseUrl() {
+      if (window.location.hostname.endsWith('.github.io')) {
+        const dir = window.location.pathname.replace(/\/[^/]*$/, '/');
+        return `${window.location.origin}${dir}`;
+      }
+      return DEFAULT_GH_URL;
+    }
+
+    function normalizeBaseUrl(raw) {
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return detectDefaultBaseUrl();
+      // Remove any existing query/hash so ?code= appends cleanly
+      const clean = trimmed.split('#')[0].split('?')[0];
+      return clean.endsWith('/') || clean.endsWith('.html') ? clean : `${clean}/`;
+    }
+
+    /**
+     * Ensures qrcode-generator is available (falls back to unpkg CDN if jsDelivr failed).
+     */
+    function ensureQrLibrary() {
+      if (typeof window.qrcode === 'function') {
+        return Promise.resolve(window.qrcode);
+      }
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/qrcode-generator@1.4.4/qrcode.min.js';
+        script.onload = () => {
+          if (typeof window.qrcode === 'function') resolve(window.qrcode);
+          else reject(new Error('QR library failed to initialize'));
+        };
+        script.onerror = () => reject(new Error('Не удалось загрузить библиотеку генерации QR-кодов (проверьте интернет-соединение).'));
+        document.head.appendChild(script);
+      });
+    }
+
+    /**
+     * Generates a razor-sharp high-contrast B&W SVG QR code with Error Correction Level H (30%).
+     */
+    function buildQrSvg(url) {
+      // Type 0 = auto-select smallest version that fits; 'H' = highest error correction (30%)
+      const qr = window.qrcode(0, 'H');
+      qr.addData(url, 'Byte');
+      qr.make();
+
+      const count = qr.getModuleCount();
+      const quiet = 4; // Standard 4-module white quiet zone for reliable winter/lamination scanning
+      const size = count + quiet * 2;
+
+      let pathData = '';
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            pathData += `M${c + quiet},${r + quiet}h1v1h-1z`;
+          }
+        }
+      }
+
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="QR: ${url}">
+          <rect width="${size}" height="${size}" fill="#ffffff"/>
+          <path d="${pathData}" fill="#000000"/>
+        </svg>`;
+    }
+
+    function buildCardModels(baseUrl, labelLang) {
+      const startTitles = {
+        ru: {
+          stagePill: 'СТАРТ КВЕСТА',
+          pointPill: 'Точка старта',
+          artifact: 'Начало приключения · 11 этапов',
+          location: 'Ратушная площадь / Стартовая палатка — отсканируй, чтобы начать игру',
+        },
+        et: {
+          stagePill: 'MÄNGU START',
+          pointPill: 'Stardipunkt',
+          artifact: 'Seikluse algus · 11 etappi',
+          location: 'Raekoja plats / Starditelk — skanni alustamiseks',
+        },
+        en: {
+          stagePill: 'QUEST START',
+          pointPill: 'Start Point',
+          artifact: 'Start of the Adventure · 11 Stages',
+          location: 'Narva Town Hall Square — scan to begin the quest',
+        },
+        bilingual: {
+          stagePill: 'START · СТАРТ КВЕСТА',
+          pointPill: 'Raekoja plats',
+          artifact: 'Seikluse algus / Начало приключения',
+          location: 'Raekoja plats / Ратушная площадь (стартовая точка)',
+        },
+      };
+
+      const st = startTitles[labelLang] || startTitles.ru;
+      const cards = [
+        {
+          isStart: true,
+          url: baseUrl,
+          stagePill: st.stagePill,
+          pointPill: st.pointPill,
+          artifactName: st.artifact,
+          location: st.location,
+          codeText: 'START (главная страница)',
+        },
+      ];
+
+      QUEST_STAGES.forEach((stage) => {
+        const ru = stage.ru;
+        const et = stage.et;
+        const en = stage.en;
+
+        let stagePill = `Этап ${stage.step} / 11`;
+        let pointPill = `Точка #${stage.pointNumber}`;
+        let artifactName = ru.artifactName;
+        let location = ru.location;
+
+        if (labelLang === 'et') {
+          stagePill = `Etapp ${stage.step} / 11`;
+          pointPill = `Punkt #${stage.pointNumber}`;
+          artifactName = et.artifactName;
+          location = et.location;
+        } else if (labelLang === 'en') {
+          stagePill = `Stage ${stage.step} / 11`;
+          pointPill = `Point #${stage.pointNumber}`;
+          artifactName = en.artifactName;
+          location = en.location;
+        } else if (labelLang === 'bilingual') {
+          stagePill = `Etapp ${stage.step} · Этап ${stage.step} / 11`;
+          pointPill = `Punkt / Точка #${stage.pointNumber}`;
+          artifactName = `${et.artifactName} / ${ru.artifactName}`;
+          location = `${et.location} · ${ru.location}`;
+        }
+
+        cards.push({
+          isStart: false,
+          step: stage.step,
+          url: `${baseUrl}?code=${encodeURIComponent(stage.code)}`,
+          stagePill,
+          pointPill,
+          artifactName,
+          location,
+          codeText: `?code=${stage.code}`,
+        });
+      });
+
+      return cards;
+    }
+
+    const baseUrlInput = document.getElementById('baseUrlInput');
+    const resetUrlBtn = document.getElementById('resetUrlBtn');
+    const layoutSelect = document.getElementById('layoutSelect');
+    const labelLangSelect = document.getElementById('labelLangSelect');
+    const printBtn = document.getElementById('printBtn');
+    const sheetsContainer = document.getElementById('sheetsContainer');
+    const errorBanner = document.getElementById('errorBanner');
+    const summaryInfo = document.getElementById('summaryInfo');
+
+    baseUrlInput.value = detectDefaultBaseUrl();
+
+    function renderSheets() {
+      const baseUrl = normalizeBaseUrl(baseUrlInput.value);
+      const layoutMode = layoutSelect.value; // '2x2' or '2x3'
+      const labelLang = labelLangSelect.value;
+      const perSheet = layoutMode === '2x3' ? 6 : 4;
+
+      const cards = buildCardModels(baseUrl, labelLang);
+      const sheetCount = Math.ceil(cards.length / perSheet);
+      summaryInfo.textContent = `${cards.length} карточек (1 старт + ${QUEST_STAGES.length} этапов) · ${sheetCount} лист(а) A4 · Коррекция ошибок: Level H (30%)`;
+
+      sheetsContainer.innerHTML = '';
+
+      for (let i = 0; i < cards.length; i += perSheet) {
+        const chunk = cards.slice(i, i + perSheet);
+        const sheet = document.createElement('section');
+        sheet.className = `a4-sheet layout-${layoutMode}`;
+
+        chunk.forEach((card) => {
+          const qrSvg = buildQrSvg(card.url);
+          const article = document.createElement('article');
+          article.className = `qr-card${card.isStart ? ' is-start' : ''}`;
+          article.innerHTML = `
+            <span class="cut-mark" aria-hidden="true">✂</span>
+            <div class="qr-card-frame">
+              <div class="card-header">
+                <span class="card-quest-title">Kuldse Kure Saladus</span>
+                <span class="card-hashtag">#VISITNARVA</span>
+              </div>
+
+              <div class="card-stage-strip">
+                <span class="stage-pill">${card.stagePill}</span>
+                <span class="point-pill">${card.pointPill}</span>
+              </div>
+
+              <div class="qr-code-box">${qrSvg}</div>
+
+              <div class="card-caption">
+                <p class="card-artifact-name">${card.artifactName}</p>
+                <p class="card-location">${card.location}</p>
+              </div>
+
+              <div class="card-tech-footer">
+                <span class="card-tech-code">${card.codeText}</span>
+                <span>${card.url}</span>
+              </div>
+            </div>
+          `;
+          sheet.appendChild(article);
+        });
+
+        sheetsContainer.appendChild(sheet);
+      }
+    }
+
+    ensureQrLibrary()
+      .then(() => {
+        errorBanner.hidden = true;
+        renderSheets();
+      })
+      .catch((err) => {
+        errorBanner.textContent = err.message;
+        errorBanner.hidden = false;
+      });
+
+    baseUrlInput.addEventListener('input', () => {
+      if (typeof window.qrcode === 'function') renderSheets();
+    });
+
+    resetUrlBtn.addEventListener('click', () => {
+      baseUrlInput.value = detectDefaultBaseUrl();
+      if (typeof window.qrcode === 'function') renderSheets();
+    });
+
+    layoutSelect.addEventListener('change', () => {
+      if (typeof window.qrcode === 'function') renderSheets();
+    });
+
+    labelLangSelect.addEventListener('change', () => {
+      if (typeof window.qrcode === 'function') renderSheets();
+    });
+
+    printBtn.addEventListener('click', () => window.print());
+  </script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F1424" />
+  <title>Kuldse Kure Saladus · #VISITNARVA</title>
+  <meta name="description" content="Kuldse Kure Saladus / Тайна Золотого Журавля — Narva Town Hall Square mobile winter quest (#VISITNARVA)." />
+  <link rel="stylesheet" href="./src/styles/tokens.css" />
+  <link rel="stylesheet" href="./src/styles/main.css" />
+  <link rel="stylesheet" href="./src/styles/mechanism.css" />
+</head>
+<body>
+  <div class="winter-atmosphere" aria-hidden="true"></div>
+
+  <!-- Compact Sticky Header -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-tag" data-i18n="hashtag">#VISITNARVA</div>
+
+      <div class="top-bar-controls">
+        <nav class="lang-switcher" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang-switch="et">ET</button>
+          <button type="button" class="lang-btn" data-lang-switch="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang-switch="en">EN</button>
+        </nav>
+
+        <button type="button" id="soundToggleBtn" class="sound-btn" aria-label="Sound">
+          <span aria-hidden="true">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ==================== 1. START SCREEN ==================== -->
+    <section id="screenStart" class="screen screen-start">
+      <div class="card hero-card">
+        <span class="eyebrow-pill" data-i18n="startEyebrow">Jõulumäng Narva Raekoja platsil</span>
+
+        <div id="startHeroPreview" class="start-hero-preview" aria-hidden="true"></div>
+
+        <h1 class="hero-title" data-i18n="appTitle">Kuldse Kure Saladus</h1>
+        <p class="hero-subtitle" data-i18n="appSubtitle">Narva raekoja kadunud aja seiklus</p>
+
+        <!-- Explicit Start Screen Language Picker -->
+        <div class="start-lang-box">
+          <p class="start-lang-label" data-i18n="chooseLangLabel">Vali keel / Выберите язык / Language</p>
+          <div id="startLangPicker" class="start-lang-grid" role="group" aria-label="Choose language">
+            <button type="button" class="start-lang-btn" data-start-lang="et">
+              <span class="lang-code">ET</span>
+              <span class="lang-name">Eesti</span>
+            </button>
+            <button type="button" class="start-lang-btn" data-start-lang="ru">
+              <span class="lang-code">RU</span>
+              <span class="lang-name">Русский</span>
+            </button>
+            <button type="button" class="start-lang-btn" data-start-lang="en">
+              <span class="lang-code">EN</span>
+              <span class="lang-name">English</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="hero-story" data-i18n="startIntro"></p>
+
+        <div class="meta-chips">
+          <span class="meta-chip" data-i18n="startMetaSteps">11 peatust</span>
+          <span class="meta-chip" data-i18n="startMetaArea">~100 m raadiuses</span>
+          <span class="meta-chip" data-i18n="startMetaOrder">QR-koodid järjekorras</span>
+        </div>
+
+        <button type="button" id="startQuestBtn" class="btn btn-primary btn-lg btn-block" data-i18n="startButton">
+          Alusta seiklust
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ACTIVE QUEST SCREEN ==================== -->
+    <section id="screenQuest" class="screen screen-quest" hidden>
+      <!-- 11-Gear Progress Bar -->
+      <section class="card progress-card" aria-label="Quest progress">
+        <div class="progress-header">
+          <span class="progress-label" data-i18n="progressLabel">Kogutud detailid</span>
+          <strong id="progressCounter" class="progress-counter">0 / 11</strong>
+        </div>
+        <div id="progressGears" class="progress-gears"></div>
+      </section>
+
+      <!-- Current Riddle Card (High contrast for outdoor winter reading) -->
+      <section class="card riddle-card">
+        <span id="riddleBadge" class="pill-badge pill-gold">Etapp 1 / 11</span>
+        <h2 id="riddleStageTitle" class="riddle-title"></h2>
+        <p class="riddle-prompt-label" data-i18n="currentTaskHintTitle">Kuhu edasi minna?</p>
+        <blockquote id="riddleText" class="riddle-text"></blockquote>
+        <p class="scan-tip">
+          <span class="scan-tip-icon" aria-hidden="true">📷</span>
+          <span data-i18n="scanHint"></span>
+        </p>
+
+        <button type="button" id="openFinaleFromQuestBtn" class="btn btn-primary btn-block" hidden></button>
+      </section>
+
+      <!-- Live 3D Assembling Clockwork Mechanism -->
+      <section class="card mechanism-card">
+        <div id="questMechanismHost" class="mechanism-host"></div>
+        <p class="mechanism-caption" data-i18n="mechanismCaption"></p>
+      </section>
+
+      <!-- Secondary Actions -->
+      <div class="quest-actions">
+        <button type="button" id="openInventoryBtn" class="btn btn-secondary btn-lg btn-block"></button>
+        <button type="button" id="openResetBtn" class="btn-link-subtle" data-i18n="resetButton"></button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. FINALE SCREEN ==================== -->
+    <section id="screenFinale" class="screen screen-finale" hidden>
+      <section class="card finale-hero-card">
+        <span class="pill-badge pill-gold" data-i18n="finaleBadge">11 / 11</span>
+        <h1 class="finale-title" data-i18n="finaleTitle"></h1>
+        <p class="finale-greeting" data-i18n="finaleGreeting"></p>
+
+        <div id="finaleMechanismHost" class="mechanism-host is-finale"></div>
+
+        <div class="finale-controls">
+          <button type="button" id="finaleReplayBtn" class="btn btn-primary btn-block" data-i18n="finaleReplayBtn"></button>
+          <button type="button" id="finaleRingGongBtn" class="btn btn-copper btn-block" data-i18n="finaleRingGongBtn"></button>
+        </div>
+      </section>
+
+      <section class="card seals-card">
+        <h2 class="seals-heading" data-i18n="finaleSealsTitle"></h2>
+        <ul id="finaleSealsList" class="seals-timeline"></ul>
+        <div class="share-banner">
+          <span class="share-banner-text" data-i18n="finaleShareNote"></span>
+        </div>
+      </section>
+
+      <div class="quest-actions">
+        <button type="button" id="finaleInventoryBtn" class="btn btn-secondary btn-block"></button>
+        <button type="button" id="finaleRestartBtn" class="btn-link-subtle" data-i18n="finaleRestartBtn"></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL OVERLAY ==================== -->
+  <div id="modalBackdrop" class="modal-backdrop" hidden>
+    <div id="modalDialog" class="modal-dialog" role="dialog" aria-modal="true">
+      <div id="modalContent" class="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== DEV PANEL (?dev=1) ==================== -->
+  <aside id="devPanel" class="dev-panel" hidden aria-label="Developer testing panel">
+    <div class="dev-panel-header">
+      <div>
+        <strong class="dev-title" data-i18n="devTitle">DEV MODE (?dev=1)</strong>
+        <p class="dev-subtitle" data-i18n="devSubtitle"></p>
+      </div>
+      <button type="button" id="devCollapseBtn" class="dev-mini-btn" data-i18n="devClose">Hide</button>
+    </div>
+
+    <div id="devButtonsGrid" class="dev-codes-grid"></div>
+
+    <div class="dev-footer-actions">
+      <button type="button" id="devEarlyBtn" class="dev-action-btn" data-i18n="devSimulateEarly"></button>
+      <button type="button" id="devResetBtn" class="dev-action-btn is-danger" data-i18n="devReset"></button>
+    </div>
+  </aside>
+
+  <button type="button" id="devToggleFab" class="dev-fab" hidden data-i18n="devOpen">DEV</button>
+
+  <script type="module" src="./src/app/main.js"></script>
+</body>
+</html>
