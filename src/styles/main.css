@@ -43,14 +43,11 @@ body.modal-open {
   display: none !important;
 }
 
-/* ==================== TOP BAR ==================== */
+/* ==================== TOP BAR (SCROLLS NATURALLY WITH PAGE) ==================== */
 .top-bar {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 30;
-  background: rgba(11, 16, 29, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(11, 16, 29, 0.82);
   border-bottom: 1px solid rgba(212, 175, 55, 0.28);
 }
 
@@ -627,18 +624,137 @@ body.modal-open {
   color: var(--text-main);
 }
 
+.scan-cta-btn {
+  margin-bottom: 10px;
+}
+
 .scan-tip {
   margin: 0;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 0.88rem;
+  text-align: center;
+  font-size: 0.84rem;
   color: var(--text-muted);
 }
 
-.scan-tip-icon {
-  font-size: 1.05rem;
-  line-height: 1.3;
+/* ==================== IN-APP QR SCANNER VIEWFINDER ==================== */
+.scanner-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 310px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #070a14;
+  border: 1.5px solid var(--border-brass-strong);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.72);
+}
+
+.scanner-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scanner-reticle {
+  position: absolute;
+  inset: 14%;
+  pointer-events: none;
+}
+
+.reticle-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: var(--brass-bright);
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 0 8px rgba(255, 209, 102, 0.7));
+}
+
+.reticle-corner.tl {
+  top: 0;
+  left: 0;
+  border-top-width: 4px;
+  border-left-width: 4px;
+  border-top-left-radius: 8px;
+}
+
+.reticle-corner.tr {
+  top: 0;
+  right: 0;
+  border-top-width: 4px;
+  border-right-width: 4px;
+  border-top-right-radius: 8px;
+}
+
+.reticle-corner.bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 4px;
+  border-left-width: 4px;
+  border-bottom-left-radius: 8px;
+}
+
+.reticle-corner.br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 4px;
+  border-right-width: 4px;
+  border-bottom-right-radius: 8px;
+}
+
+.scanner-laser {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 10%;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #ffd166, #fff6c2, #ffd166, transparent);
+  box-shadow: 0 0 12px rgba(255, 209, 102, 0.9);
+  animation: scannerLaserSweep 2.4s ease-in-out infinite;
+}
+
+@keyframes scannerLaserSweep {
+  0%, 100% { top: 10%; opacity: 0.75; }
+  50% { top: 88%; opacity: 1; }
+}
+
+.scanner-status-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--amber);
+  background: rgba(7, 10, 20, 0.65);
+}
+
+.scanner-feedback {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 159, 28, 0.16);
+  border: 1px solid rgba(255, 186, 73, 0.48);
+  color: #ffe6a8;
+  font-size: 0.88rem;
+  line-height: 1.42;
+}
+
+.scanner-tools-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.scanner-photo-label {
+  width: 100%;
+  cursor: pointer;
 }
 
 /* ==================== MECHANISM CARD ==================== */

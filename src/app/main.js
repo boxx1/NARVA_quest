@@ -18,6 +18,11 @@ import { ArtifactCloudScene } from '../visuals/artifactCloud.js';
 import { soundFx } from '../visuals/soundFx.js';
 import { loadState, saveState, resetQuestProgress } from './storage.js';
 import { readUrlParams, clearCodeFromUrl, evaluateScan } from './router.js';
+import {
+  InAppQrScanner,
+  parseScannedQrPayload,
+  decodeQrFromImageFile,
+} from './qrScanner.js';
 
 class QuestApp {
   constructor() {
@@ -30,6 +35,7 @@ class QuestApp {
     this.questCloud = null;
     this.finaleScene = null;
     this.modalCloud = null;
+    this.activeScanner = null;
     this.cleanupInspector = null;
     this.lastInspectedStep = null;
 
@@ -60,6 +66,7 @@ class QuestApp {
       riddleBadge: document.getElementById('riddleBadge'),
       riddleStageTitle: document.getElementById('riddleStageTitle'),
       riddleText: document.getElementById('riddleText'),
+      openScannerBtn: document.getElementById('openScannerBtn'),
       riddleScanTip: document.querySelector('#screenQuest .scan-tip'),
       openInventoryBtn: document.getElementById('openInventoryBtn'),
       openFinaleFromQuestBtn: document.getElementById('openFinaleFromQuestBtn'),
@@ -141,7 +148,8 @@ class QuestApp {
       }
     });
 
-    // Inventory & Reset triggers
+    // Scanner, Inventory & Reset triggers
+    this.el.openScannerBtn?.addEventListener('click', () => this.openScannerModal());
     this.el.openInventoryBtn?.addEventListener('click', () => this.openInventoryModal());
     this.el.finaleInventoryBtn?.addEventListener('click', () => this.openInventoryModal());
     this.el.openFinaleFromQuestBtn?.addEventListener('click', () =>
@@ -402,12 +410,14 @@ class QuestApp {
       this.el.riddleBadge.textContent = t(lang, 'finaleBadge');
       this.el.riddleStageTitle.textContent = t(lang, 'finaleTitle');
       this.el.riddleText.textContent = t(lang, 'finaleGreeting');
+      if (this.el.openScannerBtn) this.el.openScannerBtn.hidden = true;
       if (this.el.riddleScanTip) this.el.riddleScanTip.hidden = true;
       this.el.openFinaleFromQuestBtn.hidden = false;
     } else {
       this.el.riddleBadge.textContent = t(lang, 'currentTaskBadge', { step: nextStep });
       this.el.riddleStageTitle.textContent = nextLoc.stageTitle;
       this.el.riddleText.textContent = nextLoc.riddle;
+      if (this.el.openScannerBtn) this.el.openScannerBtn.hidden = false;
       if (this.el.riddleScanTip) this.el.riddleScanTip.hidden = false;
       this.el.openFinaleFromQuestBtn.hidden = true;
     }
@@ -472,6 +482,10 @@ class QuestApp {
     if (this.modalCloud) {
       this.modalCloud.destroy();
       this.modalCloud = null;
+    }
+    if (this.activeScanner) {
+      this.activeScanner.stop();
+      this.activeScanner = null;
     }
     this.lastInspectedStep = null;
   }
@@ -587,6 +601,146 @@ class QuestApp {
     document.getElementById('repeatInspectBtn')?.addEventListener('click', () => {
       this.openArtifactDetailModal(scannedStage.step);
     });
+  }
+
+  openScannerModal() {
+    const lang = this.state.lang;
+    const html = `
+      <div class="modal-header-row">
+        <span class="pill-badge pill-gold">${t(lang, 'hashtag')}</span>
+        <button type="button" class="icon-close-btn" data-close-modal aria-label="${t(lang, 'inventoryClose')}">✕</button>
+      </div>
+      <h2 class="modal-title">${t(lang, 'scannerTitle')}</h2>
+      <p class="modal-subtitle">${t(lang, 'scannerHint')}</p>
+
+      <div class="scanner-viewport">
+        <video id="qrVideoEl" class="scanner-video" autoplay playsinline muted></video>
+        <div class="scanner-reticle" aria-hidden="true">
+          <span class="reticle-corner tl"></span>
+          <span class="reticle-corner tr"></span>
+          <span class="reticle-corner bl"></span>
+          <span class="reticle-corner br"></span>
+          <span class="scanner-laser"></span>
+        </div>
+        <div id="scannerStatusOverlay" class="scanner-status-overlay">${t(lang, 'scannerStarting')}</div>
+      </div>
+
+      <div id="scannerFeedback" class="scanner-feedback" hidden></div>
+
+      <div class="scanner-tools-row">
+        <button type="button" id="scannerTorchBtn" class="btn btn-secondary" hidden>
+          🔦 ${t(lang, 'scannerTorchOff')}
+        </button>
+        <label class="btn btn-copper scanner-photo-label">
+          📸 ${t(lang, 'scannerPhotoBtn')}
+          <input type="file" id="scannerPhotoInput" accept="image/*" capture="environment" hidden />
+        </label>
+      </div>
+
+      <button type="button" class="btn btn-secondary btn-block" data-close-modal>
+        ${t(lang, 'inventoryClose')}
+      </button>
+    `;
+
+    this._openModalHtml(html, { tone: 'gold' });
+
+    const videoEl = document.getElementById('qrVideoEl');
+    const statusOverlay = document.getElementById('scannerStatusOverlay');
+    const feedbackEl = document.getElementById('scannerFeedback');
+    const torchBtn = document.getElementById('scannerTorchBtn');
+    const photoInput = document.getElementById('scannerPhotoInput');
+
+    const showFeedback = (msg) => {
+      if (!feedbackEl) return;
+      feedbackEl.textContent = msg;
+      feedbackEl.hidden = false;
+    };
+
+    const handleDecodedText = (rawText) => {
+      const parsed = parseScannedQrPayload(rawText);
+      if (parsed.type === 'code') {
+        this.closeModal();
+        this.handleCodeScan(parsed.code);
+        return;
+      }
+      if (parsed.type === 'start') {
+        this.closeModal();
+        this.openStartQrInfoModal();
+        return;
+      }
+      this.closeModal();
+      this.openUnknownCodeModal();
+    };
+
+    videoEl?.addEventListener(
+      'playing',
+      () => {
+        if (statusOverlay) statusOverlay.hidden = true;
+      },
+      { once: true }
+    );
+
+    const scanner = new InAppQrScanner({
+      videoEl,
+      onDetected: (rawText) => handleDecodedText(rawText),
+      onTorchSupport: (supported) => {
+        if (supported && torchBtn) {
+          torchBtn.hidden = false;
+        }
+      },
+      onError: (reason) => {
+        if (statusOverlay) statusOverlay.hidden = true;
+        if (reason === 'permission') {
+          showFeedback(t(lang, 'scannerErrPermission'));
+        } else if (reason === 'unsupported') {
+          showFeedback(t(lang, 'scannerErrUnsupported'));
+        } else {
+          showFeedback(t(lang, 'scannerErrGeneric'));
+        }
+      },
+    });
+
+    this.activeScanner = scanner;
+    scanner.start();
+
+    torchBtn?.addEventListener('click', async () => {
+      const isOn = await scanner.toggleTorch();
+      torchBtn.textContent = `🔦 ${t(lang, isOn ? 'scannerTorchOn' : 'scannerTorchOff')}`;
+    });
+
+    photoInput?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const decoded = await decodeQrFromImageFile(file);
+        if (decoded) {
+          handleDecodedText(decoded);
+        } else {
+          showFeedback(t(lang, 'scannerPhotoNotFound'));
+        }
+      } catch {
+        showFeedback(t(lang, 'scannerPhotoNotFound'));
+      } finally {
+        photoInput.value = '';
+      }
+    });
+  }
+
+  openStartQrInfoModal() {
+    const lang = this.state.lang;
+    const html = `
+      <div class="modal-header-row">
+        <span class="pill-badge pill-gold">${t(lang, 'hashtag')}</span>
+        <button type="button" class="icon-close-btn" data-close-modal aria-label="${t(lang, 'inventoryClose')}">✕</button>
+      </div>
+      <div class="friendly-icon" aria-hidden="true">✨🧭</div>
+      <h2 class="modal-title">${t(lang, 'appTitle')}</h2>
+      <p class="modal-lead">${t(lang, 'scannerStartQrMsg')}</p>
+      <button type="button" class="btn btn-primary btn-block" data-close-modal>
+        ${t(lang, 'earlyButton')}
+      </button>
+    `;
+    this._openModalHtml(html, { tone: 'gold' });
   }
 
   openUnknownCodeModal() {
